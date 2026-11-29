@@ -8,6 +8,7 @@ import { Magnetic } from '@/components/motion/magnetic'
 import { Parallax } from '@/components/motion/parallax'
 import { SplitText } from '@/components/motion/split-text'
 import { SectionHeading } from '@/components/section-heading'
+import { ClosingOrnaments } from '@/components/seasonal/season-band'
 import { COVE_URL, PHOTOS, bookingSteps, bookingUrl, finalBody, finalHeading, inquiryPrompt } from '@/content'
 
 /** How a returning group books: three numbered steps on hairlines. */
@@ -73,6 +74,7 @@ export function Closing() {
           <Parallax amount={8}>
             <CldImage photo={PHOTOS.house} sizes="(min-width: 1320px) 1240px, 100vw" style={{ objectPosition: "50% 58%" }} />
           </Parallax>
+          <ClosingOrnaments />
           <span className="absolute bottom-4 left-4 inline-flex items-center gap-2.5 rounded-full bg-sand-light/90 px-4 py-2 text-[13px] text-ink backdrop-blur sm:bottom-6 sm:left-6">
             <span aria-hidden="true" className="block size-1.5 rounded-full bg-canary-deep" />
             Now on Ambergris Caye

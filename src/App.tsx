@@ -10,6 +10,7 @@ import { Interiors } from '@/sections/interiors'
 import { Statement, WhatYouGet } from '@/sections/offer'
 import { Rates } from '@/sections/rates'
 import { ReturningGuests } from '@/sections/returning'
+import { SeasonGreetingBand } from '@/components/seasonal/season-band'
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
         <OfferMarquee />
         <Estate />
         <Interiors />
+        <SeasonGreetingBand />
         <ReturningGuests />
         <Rates />
         <BookingSteps />

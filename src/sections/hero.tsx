@@ -5,6 +5,7 @@ import { CldImage } from '@/components/cld-image'
 import { CtaLink } from '@/components/cta-link'
 import { Parallax } from '@/components/motion/parallax'
 import { SplitText } from '@/components/motion/split-text'
+import { ArchLights, ArchSparkle, ArchTopper, HeroSeasonGreeting } from '@/components/seasonal/hero-season'
 import { PHOTOS, bookingUrl, heroEyebrow, heroFacts, heroLede, heroTitle } from '@/content'
 
 const delay = (ms: number) => ({ '--enter-delay': `${ms}ms` }) as CSSProperties
@@ -32,6 +33,7 @@ export function Hero() {
             left of the arch, vertically centred against it. */}
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:grid-rows-[1fr_auto] lg:gap-x-20 lg:gap-y-0">
           <div className="flow flow-lg max-w-xl lg:col-start-1 lg:row-start-1 lg:self-end">
+            <HeroSeasonGreeting />
             <p className="eyebrow enter-fade" style={delay(80)}>
               {heroEyebrow}
             </p>
@@ -43,7 +45,10 @@ export function Hero() {
               <Parallax amount={7}>
                 <CldImage photo={PHOTOS.house} priority sizes="(min-width: 1024px) 45vw, (min-width: 640px) 34rem, 100vw" />
               </Parallax>
+              <ArchSparkle />
+              <ArchLights />
             </div>
+            <ArchTopper />
             <div
               aria-hidden="true"
               className="enter-fade absolute -left-3 bottom-8 h-24 w-24 rounded-full bg-sand p-1.5 shadow-[var(--shadow-subtle)] sm:-left-8 sm:h-32 sm:w-32 lg:-left-12"

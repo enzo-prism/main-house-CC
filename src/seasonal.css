@@ -1,0 +1,553 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Seasonal layer: Christmas on the Caye (December 2026).
+
+   Ported from canary-cove-alpha app/seasonal.css; keep the two in step.
+   The inline head script (src/lib/seasonal.ts, injected by vite.config.ts)
+   sets <html data-cc-season="christmas"> before first paint on San Pedro's
+   calendar (Nov 27 – Dec 31). Every rule below is keyed off that attribute,
+   so off season nothing renders and no art downloads. See README.md
+   "Seasonal layer".
+
+   Unlayered on purpose: `.cc-season-only` must beat Tailwind display
+   utilities when hidden, and `revert-layer` hands display back to them
+   (`hidden sm:block`, `flex`, …) when the season is on.
+
+   Motion: transform / opacity / clip-path only; every one-off animation ends
+   inside five seconds; nothing moves for reduced-motion or Save-Data
+   visitors (data-cc-season-calm) — they get the final, lit state.
+   ────────────────────────────────────────────────────────────────────────── */
+
+.cc-season-only {
+  display: none;
+}
+html[data-cc-season="christmas"] .cc-season-only {
+  display: revert-layer;
+}
+
+/* The gold starfish in server-rendered copy (greeting chip, band, footer) is
+   a CSS background, so it only downloads when the season shows it. */
+.cc-starfish {
+  display: block;
+  background: url("/seasonal/starfish.svg") center / contain no-repeat;
+}
+
+/* ── Lights (hero, footer, scene) ──────────────────────────────────────────
+   A bulb is unlit glass until its container plays: .cc-play (the hero, on
+   load) or [data-revealed] (RevealObserver, on first view). */
+.cc-bulb-glass {
+  opacity: 0.34;
+}
+.cc-bulb-glow {
+  opacity: 0;
+}
+.cc-bulb-glass,
+.cc-bulb-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+html[data-cc-season] :is(.cc-play, [data-revealed]) .cc-bulb-glass {
+  animation: cc-bulb-on 420ms var(--ease-out-expo) var(--cc-delay, 0ms) both;
+}
+html[data-cc-season] :is(.cc-play, [data-revealed]) .cc-bulb-glow {
+  animation: cc-glow 2600ms ease-in-out var(--cc-delay, 0ms) both;
+}
+
+@keyframes cc-bulb-on {
+  from {
+    opacity: 0.34;
+    transform: scale(0.82);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* Lights on, twinkle twice, settle to a steady glow. */
+@keyframes cc-glow {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  36% {
+    opacity: 0.5;
+  }
+  56% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 0.62;
+  }
+  100% {
+    opacity: 0.9;
+  }
+}
+
+/* The wire draws itself across before the bulbs light. */
+html[data-cc-season] .cc-play .cc-wire {
+  animation: cc-wipe-x 1300ms var(--ease-in-out-quart) 80ms both;
+}
+@keyframes cc-wipe-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Starfish knots where the hero swags are tied. */
+.cc-tie {
+  transform: translate(-50%, -30%);
+}
+html[data-cc-season] .cc-play .cc-tie {
+  animation: cc-tie-in 900ms var(--ease-out-expo) var(--cc-delay, 900ms) both;
+}
+@keyframes cc-tie-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -30%) rotate(-140deg) scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -30%) rotate(0deg) scale(1);
+  }
+}
+
+/* ── Hero: bioluminescent sparkle (first homepage view per visit) ─────────── */
+.cc-sparkle i {
+  position: absolute;
+  width: var(--cc-size, 3px);
+  height: var(--cc-size, 3px);
+  border-radius: 999px;
+  background: var(--cc-color, #a8f2e3);
+  box-shadow:
+    0 0 6px 1px var(--cc-color, #a8f2e3),
+    0 0 16px 3px color-mix(in srgb, var(--cc-color, #a8f2e3) 45%, transparent);
+  opacity: 0;
+}
+html:not([data-cc-season-sparkle]) .cc-sparkle {
+  display: none;
+}
+html[data-cc-season-sparkle] .cc-sparkle i {
+  animation: cc-rise var(--cc-duration, 2800ms) cubic-bezier(0.33, 0, 0.2, 1) var(--cc-delay, 0ms) both;
+}
+@keyframes cc-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4);
+  }
+  22% {
+    opacity: 1;
+    transform: translate3d(0, calc(var(--cc-rise, -40px) * 0.25), 0) scale(1);
+  }
+  60% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(6px, var(--cc-rise, -40px), 0) scale(0.6);
+  }
+}
+
+/* ── Hero greeting chip ──────────────────────────────────────────────────── */
+html[data-cc-season] .cc-greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.45rem 1rem 0.45rem 0.55rem;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 999px;
+  background: rgb(8 26 29 / 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+html[data-cc-season] .cc-greeting-star {
+  animation: cc-star-land 1100ms var(--ease-out-expo) 500ms both;
+}
+@keyframes cc-star-land {
+  from {
+    opacity: 0;
+    transform: rotate(-160deg) scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
+/* ── Homepage scene: Christmas on the Caye ───────────────────────────────── */
+.cc-scene :is(.cc-star, .cc-meteor, .cc-wash, .cc-reef, .cc-orn, .cc-topper, .cc-topper-glow, .cc-lantern, .cc-moonpath rect) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cc-scene .cc-star {
+  opacity: 0;
+}
+.cc-scene .cc-meteor {
+  opacity: 0;
+}
+.cc-scene .cc-wash {
+  opacity: 0;
+}
+.cc-scene .cc-orn {
+  opacity: 0;
+}
+.cc-scene .cc-topper {
+  opacity: 0;
+}
+.cc-scene .cc-reef {
+  opacity: 0.5;
+}
+
+html[data-cc-season] .cc-scene[data-revealed] .cc-star {
+  animation: cc-fade-in 900ms ease-out var(--cc-delay, 0ms) both;
+}
+html[data-cc-season] .cc-scene[data-revealed] .cc-star-twinkle {
+  animation:
+    cc-fade-in 900ms ease-out var(--cc-delay, 0ms) both,
+    cc-twinkle 900ms ease-in-out calc(var(--cc-delay, 0ms) + 1200ms) 2 alternate;
+}
+@keyframes cc-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cc-twinkle {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+/* One shooting star, left to right. */
+html[data-cc-season] .cc-scene[data-revealed] .cc-meteor {
+  animation: cc-meteor 1200ms cubic-bezier(0.3, 0, 0.6, 1) var(--cc-delay, 1500ms) both;
+}
+@keyframes cc-meteor {
+  0% {
+    opacity: 0;
+    transform: translate(-60px, -18px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(260px, 74px);
+  }
+}
+
+/* Moonlight on the water shimmers. */
+html[data-cc-season] .cc-scene[data-revealed] .cc-moonpath rect {
+  animation: cc-shimmer 800ms ease-in-out var(--cc-delay, 0ms) 4 alternate;
+}
+@keyframes cc-shimmer {
+  to {
+    transform: scaleX(0.6) translateX(4px);
+  }
+}
+
+/* The reef breathes once under the surface. */
+html[data-cc-season] .cc-scene[data-revealed] .cc-reef {
+  animation: cc-reef 3200ms ease-in-out 500ms both;
+}
+@keyframes cc-reef {
+  0% {
+    opacity: 0.2;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.6;
+  }
+}
+
+/* Bioluminescence washes along the shore, twice. */
+html[data-cc-season] .cc-scene[data-revealed] .cc-wash {
+  animation: cc-wash 2200ms var(--ease-in-out-quart) var(--cc-delay, 0ms) both;
+}
+html[data-cc-season] .cc-scene[data-revealed] .cc-wash-b {
+  animation-name: cc-wash-settle;
+}
+@keyframes cc-wash {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes cc-wash-settle {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 0 0 100%);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.55;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Lanterns glow and sway twice from their fronds. */
+html[data-cc-season] .cc-scene[data-revealed] .cc-lantern {
+  animation: cc-sway 1500ms ease-in-out var(--cc-delay, 1500ms) 2 alternate;
+}
+.cc-scene .cc-lantern {
+  transform-box: view-box;
+}
+@keyframes cc-sway {
+  from {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+  to {
+    transform: rotate(-3deg);
+  }
+}
+
+/* Shells and sea glass appear on the branches. */
+html[data-cc-season] .cc-scene[data-revealed] .cc-orn {
+  animation: cc-orn 700ms var(--ease-out-expo) var(--cc-delay, 0ms) both;
+}
+@keyframes cc-orn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* The starfish topper lands and glows. */
+.cc-scene .cc-topper {
+  transform-box: view-box;
+}
+html[data-cc-season] .cc-scene[data-revealed] .cc-topper {
+  animation: cc-topper 1100ms var(--ease-out-expo) var(--cc-delay, 3100ms) both;
+}
+html[data-cc-season] .cc-scene[data-revealed] .cc-topper-glow {
+  animation: cc-topper-glow 1600ms ease-in-out calc(var(--cc-delay, 3100ms) + 300ms) both;
+}
+@keyframes cc-topper {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-120deg) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+@keyframes cc-topper-glow {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0.9;
+  }
+}
+
+/* The canary from the logo, perched on the driftwood tree. Positions follow
+   the scene's viewBox (1200×680): the frame crops the sides on phones. */
+html[data-cc-season] .cc-perch {
+  position: absolute;
+  left: 75.9%;
+  top: 67.6%;
+  width: 7.15%;
+  aspect-ratio: 200 / 130;
+  background: url("/brand/canary-cove-bird.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  html[data-cc-season] .cc-perch {
+    left: 69.6%;
+    width: 5.4%;
+  }
+}
+html[data-cc-season] .cc-scene[data-revealed] .cc-perch {
+  animation: cc-perch 900ms var(--ease-out-expo) 3500ms both;
+}
+@keyframes cc-perch {
+  from {
+    opacity: 0;
+    transform: translate(26px, -22px) rotate(10deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+}
+
+/* ── Closing photo: ornaments hanging into the frame ─────────────────────── */
+.cc-hang {
+  transform-origin: 50% 0;
+}
+html[data-cc-season] [data-revealed] .cc-hang {
+  animation: cc-hang 2600ms var(--ease-out-expo) var(--cc-delay, 700ms) both;
+}
+@keyframes cc-hang {
+  0% {
+    opacity: 0;
+    transform: translateY(-110%) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(0) rotate(7deg);
+  }
+  55% {
+    transform: rotate(-4.5deg);
+  }
+  78% {
+    transform: rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+/* ── Calm: reduced motion and Save-Data get the final, lit state ─────────── */
+@media (prefers-reduced-motion: reduce) {
+  html[data-cc-season] :is(.cc-bulb-glass, .cc-bulb-glow, .cc-wire, .cc-tie, .cc-greeting-star, .cc-hang, .cc-perch),
+  html[data-cc-season] .cc-scene * {
+    animation: none !important;
+  }
+  html[data-cc-season] .cc-sparkle {
+    display: none;
+  }
+}
+html[data-cc-season-calm] :is(.cc-bulb-glass, .cc-bulb-glow, .cc-wire, .cc-tie, .cc-greeting-star, .cc-hang, .cc-perch),
+html[data-cc-season-calm] .cc-scene * {
+  animation: none !important;
+}
+html[data-cc-season-calm] .cc-sparkle {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-cc-season] .cc-bulb-glass {
+    opacity: 1;
+  }
+  html[data-cc-season] .cc-bulb-glow {
+    opacity: 0.9;
+  }
+  html[data-cc-season] .cc-scene :is(.cc-star, .cc-orn, .cc-topper, .cc-topper-glow) {
+    opacity: 1;
+  }
+  html[data-cc-season] .cc-scene .cc-wash-b {
+    opacity: 0.55;
+  }
+  html[data-cc-season] .cc-tie {
+    opacity: 1;
+  }
+}
+html[data-cc-season-calm] .cc-bulb-glass {
+  opacity: 1;
+}
+html[data-cc-season-calm] .cc-bulb-glow {
+  opacity: 0.9;
+}
+html[data-cc-season-calm] .cc-scene :is(.cc-star, .cc-orn, .cc-topper, .cc-topper-glow) {
+  opacity: 1;
+}
+html[data-cc-season-calm] .cc-scene .cc-wash-b {
+  opacity: 0.55;
+}
+
+/* On the reef-dark footer the wire needs a touch of light to read. */
+footer .cc-wire > path:last-child {
+  stroke-opacity: 0.32;
+}
+
+/* ── Main House hero: the arch ───────────────────────────────────────────── */
+
+/* Light-surface version of the greeting chip (the hero copy sits on sand). */
+html[data-cc-season] .cc-greeting-light {
+  border-color: color-mix(in srgb, var(--ink-900) 12%, transparent);
+  background: var(--sand-50);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--ink-900);
+  box-shadow: var(--shadow-subtle);
+}
+
+/* The starfish at the crown of the arch: lands after the photo's wipe and
+   glows once, warm, behind its arms. */
+.cc-crown {
+  position: relative;
+  transform: translate(-50%, -46%);
+}
+.cc-crown-glow {
+  position: absolute;
+  inset: -70%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(255 228 26 / 0.55) 0%, rgb(255 228 26 / 0.18) 38%, transparent 68%);
+  opacity: 0.85;
+}
+html[data-cc-season] .cc-play .cc-crown {
+  animation: cc-crown 1200ms var(--ease-out-expo) 700ms both;
+}
+html[data-cc-season] .cc-play .cc-crown-glow {
+  animation: cc-topper-glow 1800ms ease-in-out 1100ms both;
+}
+@keyframes cc-crown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -140%) rotate(-140deg) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -46%) rotate(0deg) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-cc-season] :is(.cc-crown, .cc-crown-glow) {
+    animation: none !important;
+  }
+}
+html[data-cc-season-calm] :is(.cc-crown, .cc-crown-glow) {
+  animation: none !important;
+}

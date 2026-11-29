@@ -52,6 +52,16 @@ How each photo was identified is in [docs/photo-provenance.md](docs/photo-proven
 - **Do not reuse the www.canarycove.com photo library.** Apart from `IMG_1579`, it is entirely the Villa.
 - No boat photos, and no gym or billiards close-ups.
 
+## Seasonal layer (Christmas 2026)
+
+"Christmas on the Caye", matching the layer on www.canarycove.com (`canary-cove-alpha`: `lib/seasonal.ts`, `components/seasonal/`, `app/seasonal.css`; keep them in step). Fairy lights are strung around the inside of the hero arch with a gold starfish at its crown, bioluminescent sparkles drift up off the water on the first view of a visit, and a glass "Feliz Navidad · Merry Christmas from the Caye" chip sits above the eyebrow. A greeting band after Inside the house shows the same illustrated night scene as the Cove's homepage (lit palm with lanterns, driftwood tree hung with sea glass and shells, the official canary perched on it). Ornaments hang into the closing photograph, and the footer gets a light strand and a one-line greeting. Copy is greetings only: no offers, dates, rates or availability.
+
+- **Dates.** [src/lib/seasonal.ts](src/lib/seasonal.ts) builds an inline `<head>` script, injected by the `seasonScript` plugin in [vite.config.ts](vite.config.ts). It sets `<html data-cc-season="christmas">` before first paint when San Pedro's date (`America/Belize`) is Nov 27 – Dec 31, 2026 inclusive. Any error leaves the page off season.
+- **Preview.** `?season=christmas` previews for the tab, `?season=off` opts out (remembered), `?season=auto` resets. Automated browsers (`navigator.webdriver`) stay off unless previewing; [e2e/seasonal.spec.ts](e2e/seasonal.spec.ts) covers the seasonal state.
+- **Cost.** Wrappers, the greeting chip and the band copy are prerendered but `display: none` off season (`.cc-season-only` in [src/seasonal.css](src/seasonal.css)). The art itself (strands, scene, ornaments) is one lazy chunk, `src/components/seasonal/season-art.tsx`, that `<SeasonSlot>` loads after hydration only when the attribute is set. Every slot already has its final size, so nothing shifts.
+- **Motion.** Transform, opacity and clip only. One-off animations finish inside five seconds. Reduced-motion and Save-Data visitors (`data-cc-season-calm`) see the final, lit state.
+- **Next season or removal.** Point `activeSeason` at a new theme, or set it to `null` to ship no script. To remove the layer, delete `src/components/seasonal/`, `src/seasonal.css`, `src/lib/seasonal*`, `public/seasonal/`, `e2e/seasonal.spec.ts`, the plugin and the imports in `App.tsx`, `main.tsx`, `footer.tsx`, `sections/hero.tsx` and `sections/book.tsx`.
+
 ## Stack
 
 React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), `motion`, Lenis, Radix Popover and Dialog, and `lucide-react`.

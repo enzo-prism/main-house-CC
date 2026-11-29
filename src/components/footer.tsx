@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { COVE_URL, SITE_URL, bookingUrl, contactUrl, phones } from '@/content'
 import { BrandMark } from './brand'
 import { LocalTime } from './motion/local-time'
+import { FooterSeasonGreeting, FooterSeasonLights } from './seasonal/season-band'
 
 const FOOTER_GROUPS = [
   {
@@ -41,6 +42,7 @@ const linkClass =
 export function Footer() {
   return (
     <footer className="surface-reef relative overflow-hidden">
+      <FooterSeasonLights />
       <div className="mx-auto max-w-[1440px] px-[var(--gutter)] pt-20 sm:pt-24 lg:pt-28">
         <div className="grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_repeat(3,0.7fr)] lg:gap-10">
           <div className="flow flow-md text-[15px] text-reef-foreground/75">
@@ -95,6 +97,8 @@ export function Footer() {
           <img src="/brand/canary-cove-bird-silhouette-light.svg" alt="" className="w-full opacity-[0.06]" />
         </div>
       </div>
+
+      <FooterSeasonGreeting />
 
       <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-3 px-[var(--gutter)] pb-10 pt-6 text-xs text-reef-foreground/55 sm:flex-row sm:items-center sm:justify-between">
         <p>© {new Date().getFullYear()} Canary Cove. All rights reserved.</p>
