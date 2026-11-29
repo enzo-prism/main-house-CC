@@ -106,5 +106,57 @@ test.describe('Christmas seasonal layer', () => {
       }
     })
     expect(state).toEqual({ animation: 'none', opacity: '1', sparkle: 'none' })
+    // No loops run, so there is nothing to pause.
+    await expect(page.getByRole('button', { name: 'Pause holiday animations' })).toBeHidden()
+  })
+
+  test('the pause control is a real toggle that is remembered', async ({ page }) => {
+    await page.goto('/?season=christmas')
+    const toggle = page.getByRole('button', { name: 'Pause holiday animations' })
+    await expect(toggle).toBeVisible()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    const box = await toggle.boundingBox()
+    expect(box && box.width >= 32 && box.height >= 32).toBe(true)
+    await toggle.scrollIntoViewIfNeeded()
+    expect(await isUncovered(toggle)).toBe(true)
+
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('html')).toHaveAttribute('data-cc-still', '')
+
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-cc-still', '')
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    await toggle.click()
+    await expect(page.locator('html')).not.toHaveAttribute('data-cc-still', /.*/)
+  })
+
+  test('the time arc follows the preview phase and daypart', async ({ page }) => {
+    await page.goto('/?season=christmas&phase=newyear&daypart=night')
+    const html = page.locator('html')
+    await expect(html).toHaveAttribute('data-cc-phase', 'newyear')
+    await expect(html).toHaveAttribute('data-cc-daypart', 'night')
+    await expect(page.locator('.cc-greeting')).toContainText('Happy New Year')
+    await expect(page.locator('link[rel="icon"][href="/seasonal/icon.svg"]')).toHaveCount(1)
+
+    // Off season the preview parameters do nothing, and the everyday icon stays.
+    await page.goto('/?season=off&phase=eve&daypart=dusk')
+    await expect(html).not.toHaveAttribute('data-cc-phase', /.*/)
+    await expect(html).not.toHaveAttribute('data-cc-daypart', /.*/)
+    await expect(page.locator('link[href="/seasonal/icon.svg"]')).toHaveCount(0)
+  })
+
+  test('the 404 page is themed in season and plain out of it', async ({ page }) => {
+    // Vercel serves dist/404.html for unknown paths; vite preview falls back
+    // to the page, so the 404 is opened directly here.
+    await page.goto('/404.html?season=christmas')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('drifted')
+    await expect(page.locator('.cc-globe')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Back to the Main House' })).toBeVisible()
+    expect(await hasNoHorizontalOverflow(page)).toBe(true)
+
+    await page.goto('/404.html?season=off')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('drifted')
+    await expect(page.locator('.cc-globe')).toBeHidden()
   })
 })

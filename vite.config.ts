@@ -25,6 +25,22 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  build: {
+    // The page, plus a 404 that Vercel serves for any path that is not a file.
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        notFound: fileURLToPath(new URL('./404.html', import.meta.url)),
+      },
+      output: {
+        // Code and CSS both entries share would otherwise be named after the
+        // first shared module (src/lib/seasonal.ts); it is the app, not the
+        // seasonal art, so name it plainly.
+        chunkFileNames: ({ name }) => `assets/${name === 'seasonal' ? 'shared' : '[name]'}-[hash].js`,
+        assetFileNames: ({ names }) => (names[0] === 'seasonal.css' ? 'assets/shared-[hash].css' : 'assets/[name]-[hash][extname]'),
+      },
+    },
+  },
   preview: {
     allowedHosts: true,
     headers: {

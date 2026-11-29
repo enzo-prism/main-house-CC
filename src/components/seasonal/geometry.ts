@@ -108,3 +108,10 @@ export function seeded(seed: number) {
     return (state - 1) / 2147483646
   }
 }
+
+/** Restarts a CSS one-off on `root` by toggling `className` (forces a reflow). */
+export function replay(root: Element, className: string) {
+  root.classList.remove(className)
+  void root.getBoundingClientRect()
+  root.classList.add(className)
+}

@@ -3,15 +3,26 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   SEASON_ATTRIBUTE,
   SEASON_CALM_ATTRIBUTE,
+  SEASON_DAYPART_ATTRIBUTE,
+  SEASON_EVE_ATTRIBUTE,
+  SEASON_ICON,
+  SEASON_MOTION_KEY,
   SEASON_OPT_OUT_KEY,
+  SEASON_PHASE_ATTRIBUTE,
   SEASON_PREVIEW_KEY,
   SEASON_SPARKLE_ATTRIBUTE,
+  SEASON_STILL_ATTRIBUTE,
+  TIME_ARC_INTERVAL_MS,
   activeSeason,
   buildSeasonScript,
   christmas2026,
+  eveStorageKey,
   isSeasonInRange,
+  seasonDaypart,
+  seasonPhase,
   seasonLocalDate,
   sparkleStorageKey,
+  sunsetFor,
 } from "@/lib/seasonal"
 
 // Belize keeps UTC-6 all year (no daylight saving), so local midnight is 06:00Z.
@@ -47,6 +58,8 @@ type RunOptions = {
 /** Runs the real inline head script against a minimal fake browser. */
 function runSeasonScript(options: RunOptions = {}) {
   const attributes = new Map<string, string>()
+  const links: { rel: string; type: string; href: string }[] = []
+  const timers: [unknown, number][] = []
   const documentElement = {
     getAttribute: (name: string) => (attributes.has(name) ? (attributes.get(name) as string) : null),
     setAttribute: (name: string, value: string) => attributes.set(name, value),
@@ -55,6 +68,7 @@ function runSeasonScript(options: RunOptions = {}) {
   const session = options.session ?? new MemoryStorage()
   const window: Record<string, unknown> = {
     location: { search: options.search ?? "", pathname: options.pathname ?? "/" },
+    setInterval: (fn: unknown, ms: number) => timers.push([fn, ms]),
   }
   if (options.blockedStorage) {
     Object.defineProperty(window, "localStorage", {
@@ -84,7 +98,12 @@ function runSeasonScript(options: RunOptions = {}) {
   try {
     new Function("window", "document", "navigator", "MutationObserver", buildSeasonScript(christmas2026))(
       window,
-      { documentElement },
+      {
+        documentElement,
+        head: { appendChild: (link: { rel: string; type: string; href: string }) => links.push(link) },
+        createElement: () => ({ rel: "", type: "", href: "", setAttribute() {} }),
+        addEventListener() {},
+      },
       navigator,
       FakeMutationObserver,
     )
@@ -96,6 +115,12 @@ function runSeasonScript(options: RunOptions = {}) {
     season: attributes.get(SEASON_ATTRIBUTE) ?? null,
     calm: attributes.has(SEASON_CALM_ATTRIBUTE),
     sparkle: attributes.has(SEASON_SPARKLE_ATTRIBUTE),
+    phase: attributes.get(SEASON_PHASE_ATTRIBUTE) ?? null,
+    daypart: attributes.get(SEASON_DAYPART_ATTRIBUTE) ?? null,
+    eve: attributes.has(SEASON_EVE_ATTRIBUTE),
+    still: attributes.has(SEASON_STILL_ATTRIBUTE),
+    links,
+    timers,
     local,
     session,
   }
@@ -175,5 +200,101 @@ describe("buildSeasonScript", () => {
 
   it("escapes the config so it cannot close the script tag", () => {
     expect(buildSeasonScript(christmas2026)).not.toMatch(/<\/script/i)
+  })
+})
+
+// Local midnights and the dusk window, in San Pedro (UTC−6 all year).
+const EVE_EVE = new Date("2026-12-24T05:59:59Z") // Dec 23, 23:59:59
+const EVE = new Date("2026-12-24T06:00:00Z") // Dec 24, 00:00
+const LAST_OF_EVE = new Date("2026-12-26T05:59:59Z") // Dec 25, 23:59:59
+const NEW_YEAR = new Date("2026-12-26T06:00:00Z") // Dec 26, 00:00
+const at = (iso: string) => new Date(`${iso}-06:00`)
+
+describe("time arc", () => {
+  it("moves from advent to eve at local midnight on December 24", () => {
+    expect(seasonPhase(christmas2026, START)).toBe("advent")
+    expect(seasonPhase(christmas2026, EVE_EVE)).toBe("advent")
+    expect(seasonPhase(christmas2026, EVE)).toBe("eve")
+    expect(seasonPhase(christmas2026, LAST_OF_EVE)).toBe("eve")
+  })
+
+  it("hands off to New Year at local midnight on December 26, and is off on January 1", () => {
+    expect(seasonPhase(christmas2026, NEW_YEAR)).toBe("newyear")
+    expect(seasonPhase(christmas2026, LAST_MOMENT)).toBe("newyear")
+    expect(runSeasonScript({ now: LAST_MOMENT }).phase).toBe("newyear")
+    const off = runSeasonScript({ now: AFTER_END })
+    expect(off.season).toBeNull()
+    expect(off.phase).toBeNull()
+    expect(off.daypart).toBeNull()
+  })
+
+  it("the head script sets the same phase at each boundary", () => {
+    expect(runSeasonScript({ now: EVE_EVE }).phase).toBe("advent")
+    expect(runSeasonScript({ now: EVE }).phase).toBe("eve")
+    expect(runSeasonScript({ now: LAST_OF_EVE }).phase).toBe("eve")
+    expect(runSeasonScript({ now: NEW_YEAR }).phase).toBe("newyear")
+  })
+
+  it("uses San Pedro's December sunset, week by week", () => {
+    expect(sunsetFor("2026-11-27")).toBe(17 * 60 + 14)
+    expect(sunsetFor("2026-12-14")).toBe(17 * 60 + 19)
+    expect(sunsetFor("2026-12-31")).toBe(17 * 60 + 25)
+  })
+
+  it("is dusk from 30 minutes before local sunset to 30 minutes after", () => {
+    // Dec 14–20: sunset 17:19, so dusk is 16:49 to 17:48:59.
+    expect(seasonDaypart(christmas2026, at("2026-12-15T16:48:59"))).toBe("day")
+    expect(seasonDaypart(christmas2026, at("2026-12-15T16:49:00"))).toBe("dusk")
+    expect(seasonDaypart(christmas2026, at("2026-12-15T17:48:59"))).toBe("dusk")
+    expect(seasonDaypart(christmas2026, at("2026-12-15T17:49:00"))).toBe("night")
+    expect(runSeasonScript({ now: at("2026-12-15T16:48:59") }).daypart).toBe("day")
+    expect(runSeasonScript({ now: at("2026-12-15T16:49:00") }).daypart).toBe("dusk")
+    expect(runSeasonScript({ now: at("2026-12-15T17:48:59") }).daypart).toBe("dusk")
+    expect(runSeasonScript({ now: at("2026-12-15T17:49:00") }).daypart).toBe("night")
+  })
+
+  it("is night until sunrise, then day", () => {
+    expect(seasonDaypart(christmas2026, at("2026-12-15T00:00:00"))).toBe("night")
+    expect(seasonDaypart(christmas2026, at("2026-12-15T06:09:59"))).toBe("night")
+    expect(seasonDaypart(christmas2026, at("2026-12-15T06:10:00"))).toBe("day")
+    expect(runSeasonScript({ now: at("2026-12-15T23:30:00") }).daypart).toBe("night")
+  })
+
+  it("re-checks the phase and daypart every 10 minutes", () => {
+    const { timers } = runSeasonScript()
+    expect(timers.map(([, ms]) => ms)).toEqual([TIME_ARC_INTERVAL_MS])
+    expect(TIME_ARC_INTERVAL_MS).toBe(600_000)
+  })
+
+  it("accepts phase and daypart previews only while the season is on", () => {
+    const preview = runSeasonScript({ now: AFTER_END, search: "?season=christmas&phase=eve&daypart=night" })
+    expect(preview).toMatchObject({ season: "christmas", phase: "eve", daypart: "night" })
+    expect(runSeasonScript({ search: "?phase=newyear&daypart=dusk" })).toMatchObject({ phase: "newyear", daypart: "dusk" })
+    expect(runSeasonScript({ search: "?phase=bogus&daypart=noon" })).toMatchObject({ phase: "advent" })
+    const off = runSeasonScript({ now: AFTER_END, search: "?phase=eve&daypart=night" })
+    expect(off).toMatchObject({ season: null, phase: null, daypart: null, eve: false })
+    expect(runSeasonScript({ search: "?season=off&phase=eve" })).toMatchObject({ season: null, phase: null })
+  })
+
+  it("plays the Christmas Eve moment once per tab, on the homepage only", () => {
+    const session = new MemoryStorage()
+    expect(runSeasonScript({ now: EVE, pathname: "/stay", session }).eve).toBe(false)
+    expect(runSeasonScript({ now: EVE, session }).eve).toBe(true)
+    expect(session.getItem(eveStorageKey(christmas2026))).toBe("1")
+    expect(runSeasonScript({ now: EVE, session }).eve).toBe(false)
+    expect(runSeasonScript({ now: START }).eve).toBe(false)
+  })
+
+  it("remembers a visitor who paused the holiday animations", () => {
+    const local = new MemoryStorage()
+    expect(runSeasonScript({ local }).still).toBe(false)
+    local.setItem(SEASON_MOTION_KEY, "paused")
+    expect(runSeasonScript({ local }).still).toBe(true)
+    expect(runSeasonScript({ blockedStorage: true }).still).toBe(false)
+  })
+
+  it("swaps in the seasonal favicon only while the season is on", () => {
+    expect(runSeasonScript().links).toEqual([expect.objectContaining({ rel: "icon", type: "image/svg+xml", href: SEASON_ICON })])
+    expect(runSeasonScript({ now: AFTER_END }).links).toEqual([])
   })
 })

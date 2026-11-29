@@ -18,10 +18,16 @@ export function SeasonGreetingBand() {
           <div className="grid items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
             <div className="flow flow-lg">
               <p data-reveal="fade" className="eyebrow">
-                Feliz Navidad
+                <span className="cc-ph cc-ph-christmas">Feliz Navidad</span>
+                <span className="cc-ph cc-ph-newyear">Próspero Año Nuevo</span>
               </p>
               <h2 id="cc-season-title" data-reveal="up" className="text-section max-w-[11ch]">
-                Merry Christmas from <span className="italic-accent">the Caye.</span>
+                <span className="cc-ph cc-ph-christmas">
+                  Merry Christmas from <span className="italic-accent">the Caye.</span>
+                </span>
+                <span className="cc-ph cc-ph-newyear">
+                  Happy New Year from <span className="italic-accent">the Caye.</span>
+                </span>
               </h2>
               <p data-reveal="up" className="text-lede max-w-md" style={{ '--reveal-delay': '120ms' } as CSSProperties}>
                 Warm wishes from all of us at Canary Cove to every group that has made the Main House home: starlit
@@ -67,16 +73,25 @@ export function FooterSeasonGreeting() {
   return (
     <p className="cc-season-only relative z-10 mx-auto flex max-w-[1440px] items-center gap-3 border-t border-white/12 px-[var(--gutter)] pt-6 text-[13px] text-reef-foreground/75">
       <span aria-hidden="true" className="cc-starfish h-5 w-5 shrink-0" />
-      <span>
-        <span className="font-display text-[1.2em] italic text-canary">Feliz Navidad</span> and Merry Christmas from all
-        of us at Canary Cove.
+      <span className="cc-ph cc-ph-christmas">
+        <span>
+          <span className="font-display text-[1.2em] italic text-canary">Feliz Navidad</span> and Merry Christmas from
+          all of us at Canary Cove.
+        </span>
+      </span>
+      <span className="cc-ph cc-ph-newyear">
+        <span>
+          <span className="font-display text-[1.2em] italic text-canary">Próspero Año Nuevo</span> and Happy New Year
+          from all of us at Canary Cove.
+        </span>
       </span>
     </p>
   )
 }
 
 /** A sea-glass bauble, a starfish and a sand dollar hanging into the top of
- *  the closing photograph; they drop in once it is revealed. */
+ *  the closing photograph; they drop in once it is revealed and swing again
+ *  when tapped (only the ornaments themselves take the pointer). */
 export function ClosingOrnaments() {
   return (
     <div

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Page not found | Canary Cove Main House</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#fcfaf5" />
+
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-icon.png" />
+
+    <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/SF-Pro-Display-Regular.subset.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Runs before first paint: scroll-reveal hidden states (html.js [data-reveal])
+         only apply when the observer that reveals them will also run. -->
+    <script>
+      document.documentElement.classList.add('js')
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/not-found-main.tsx"></script>
+  </body>
+</html>
