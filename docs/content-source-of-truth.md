@@ -60,6 +60,7 @@ Keep these points central in the page:
 - this is best for `reunions and larger family groups`
 - the pricing is `seasonal`, not flat
 - the `$10,000 damage deposit` is separate from nightly pricing
+- `Minimum stay: 4 nights`
 
 ## Sharing and discovery
 
@@ -95,6 +96,7 @@ The redesign keeps every approved line above verbatim. It adds short connective 
   2. Include the nature of the inquiry.
   3. The Canary Cove team reviews the request and replies.
 - Rate picker: each month maps to its season and nightly rate exactly as listed above. The readout always repeats the separate $10,000 deposit.
+- Seasonal rates and How to book both state `Minimum stay: 4 nights`.
 
 - "Outside" and "Inside the house" add short connective copy. Outside: "Two storeys on the beach…", "Palapa shade on the beach…". Inside: "Under one roof, with room to spread out" and "Five suites and shared living spaces on two floors". These describe what the photos show, and they use the approved "under one roof" line.
 
