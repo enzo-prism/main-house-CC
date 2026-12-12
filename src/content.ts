@@ -192,7 +192,7 @@ export type Season = {
 }
 
 export const pricingIntro =
-  'Your travel dates determine the nightly rate for the full five-suite Main House.'
+  'Your travel dates determine the nightly rate for the full five-suite Main House. Minimum stay: 4 nights.'
 
 export const damageDeposit = 10_000
 export const damageDepositNote = 'A separate $10,000 damage deposit applies to every Main House stay.'
@@ -226,7 +226,7 @@ export const formatUsd = (value: number) => `$${value.toLocaleString('en-US')}`
 // ── Booking ────────────────────────────────────────────────────────────────
 
 export const inquiryPrompt =
-  'When you request availability, include the nature of your inquiry — dates, group size, reunion plans, or questions — and we’ll take it from there.'
+  'Minimum stay: 4 nights. When you request availability, include the nature of your inquiry — dates, group size, reunion plans, or questions — and we’ll take it from there.'
 
 export const bookingSteps = [
   {
