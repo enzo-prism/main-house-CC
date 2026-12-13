@@ -1,3 +1,4 @@
+import PrismSignature from "./PrismSignature";
 import type { CSSProperties } from 'react'
 
 import { COVE_URL, SITE_URL, bookingUrl, contactUrl, phones } from '@/content'
@@ -100,7 +101,7 @@ export function Footer() {
 
       <FooterSeasonGreeting />
 
-      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-3 px-[var(--gutter)] pb-10 pt-6 text-xs text-reef-foreground/55 sm:flex-row sm:items-center sm:justify-between">
+      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-3 px-[var(--gutter)] pb-2 pt-6 text-xs text-reef-foreground/55 sm:flex-row sm:items-center sm:justify-between">
         <p>© {new Date().getFullYear()} Canary Cove. All rights reserved.</p>
         <div className="flex gap-5">
           <a href={`${COVE_URL}/privacy`} className="link-underline inline-flex min-h-11 items-center hover:text-white pointer-fine:min-h-0">
@@ -111,6 +112,7 @@ export function Footer() {
           </a>
         </div>
       </div>
+      <PrismSignature />
     </footer>
   )
 }
