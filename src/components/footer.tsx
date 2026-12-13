@@ -93,9 +93,9 @@ export function Footer() {
 
       {/* The canary from the official logo, as a faint silhouette perched on
           the footer's lower edge. */}
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-6 right-[-4vw] w-[min(560px,62vw)] select-none sm:-bottom-10">
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-6 right-[-4vw] opacity-[0.06] w-[min(560px,62vw)] select-none sm:-bottom-10">
         <div data-reveal="up" style={{ '--reveal-delay': '200ms' } as CSSProperties}>
-          <img src="/brand/canary-cove-bird-silhouette-light.svg" alt="" className="w-full opacity-[0.06]" />
+          <img src="/brand/canary-cove-bird-silhouette-light.svg" alt="" className="w-full" />
         </div>
       </div>
 
